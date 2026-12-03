@@ -375,7 +375,7 @@ LexiAI is developed for educational and informational purposes. It provides AI-a
 
 ### AI Contract Chatbot
 
-![AI Chatbot](Screenshots/AIlegalassistance.png)
+![AI Chatbot](Screenshots/AIlegalassistant.png)
 
 ### Contract Summary
 
