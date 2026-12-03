@@ -106,3 +106,79 @@ CONTRACT TEXT:
     )
 
     return response.text
+def generate_contract_comparison(contract_a, contract_b):
+    """
+    Compare two legal contracts using Gemini AI.
+    """
+
+    prompt = f"""
+You are LexiAI, an AI-powered legal contract comparison assistant.
+
+Your task is to compare two legal contracts and identify
+important similarities, differences, and missing information.
+
+CONTRACT A:
+{contract_a}
+
+CONTRACT B:
+{contract_b}
+
+Analyze both contracts carefully.
+
+Use the following structure:
+
+# 1. COMPARISON OVERVIEW
+Explain the main similarities and differences.
+
+# 2. CHANGED CLAUSES
+Identify clauses that have different wording, conditions,
+obligations, or meanings.
+
+For every difference:
+- Mention the topic or clause.
+- Explain Contract A's condition.
+- Explain Contract B's condition.
+- Explain the practical significance of the difference.
+
+# 3. PAYMENT TERMS
+Compare payment amounts, deadlines, methods, penalties,
+and other financial obligations.
+
+# 4. TERMINATION CONDITIONS
+Compare termination rights, notice periods, and conditions.
+
+# 5. LIABILITY AND INDEMNIFICATION
+Compare liability limits, indemnification obligations,
+and exceptions.
+
+# 6. CONFIDENTIALITY
+Compare confidentiality obligations and restrictions.
+
+# 7. MISSING OR ADDITIONAL CLAUSES
+Identify important clauses present in one contract
+but absent from the other.
+
+# 8. OVERALL ASSESSMENT
+Summarize the most important differences that the parties
+should review carefully.
+
+IMPORTANT RULES:
+1. Use only information provided in the two contracts.
+2. Never invent clauses, amounts, dates, or obligations.
+3. Clearly distinguish between missing information and
+   information that is explicitly excluded.
+4. If a topic is not mentioned, say "Not specified".
+5. Do not assume that different wording always means
+   a different legal meaning.
+6. Use simple, professional language.
+7. Do not present the comparison as professional legal advice.
+
+Return a detailed, clearly structured comparison.
+"""
+
+    response = client.models.generate_content(
+        model=MODEL,
+        contents=prompt
+    )
+
+    return response.text

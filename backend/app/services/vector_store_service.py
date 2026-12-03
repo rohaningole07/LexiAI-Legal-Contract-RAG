@@ -7,27 +7,24 @@ from app.services.embedding_service import (
 )
 
 
-# Store ChromaDB data inside the backend folder
 CHROMA_DIR = Path(__file__).resolve().parents[2] / "chroma_db"
 CHROMA_DIR.mkdir(parents=True, exist_ok=True)
 
 
-# Initialize persistent ChromaDB
 client = chromadb.PersistentClient(
     path=str(CHROMA_DIR)
 )
 
 
-# Create or connect to collection
 collection = client.get_or_create_collection(
     name="lexiai_contract_chunks",
     metadata={"hnsw:space": "cosine"}
 )
 
 
-def store_chunks(chunks):
+def store_chunks(chunks, owner_id):
     """
-    Generate embeddings and store contract chunks in ChromaDB.
+    Store PDF and DOCX chunks with appropriate citation metadata.
     """
 
     if not chunks:
@@ -35,13 +32,34 @@ def store_chunks(chunks):
 
     texts = [chunk["text"] for chunk in chunks]
 
-    # Generate Gemini embeddings
     embeddings = generate_embeddings(texts)
 
     if len(embeddings) != len(chunks):
         raise ValueError("Embedding count does not match chunk count.")
 
-    # Store chunks and metadata
+    metadatas = []
+
+    for chunk in chunks:
+
+        metadata = {
+            "document_id": chunk["document_id"],
+            "owner_id": owner_id,
+            "chunk_id": chunk["chunk_id"]
+        }
+
+        # PDF metadata
+        if "page" in chunk:
+            metadata["document_type"] = "pdf"
+            metadata["page"] = chunk["page"]
+
+        # DOCX metadata
+        elif "section" in chunk:
+            metadata["document_type"] = "docx"
+            metadata["section"] = chunk["section"]
+            metadata["section_title"] = chunk["section_title"]
+
+        metadatas.append(metadata)
+
     collection.upsert(
         ids=[
             f'{chunk["document_id"]}_{chunk["chunk_id"]}'
@@ -49,56 +67,63 @@ def store_chunks(chunks):
         ],
         embeddings=embeddings,
         documents=texts,
-        metadatas=[
-            {
-                "document_id": chunk["document_id"],
-                "page": chunk["page"],
-                "chunk_id": chunk["chunk_id"]
-            }
-            for chunk in chunks
-        ]
+        metadatas=metadatas
     )
 
     return len(chunks)
 
 
 def get_collection_count():
-    """
-    Return the total number of stored chunks.
-    """
     return collection.count()
 
-def search_chunks(query, document_id, n_results=5):
+
+def search_chunks(query, document_id, owner_id, n_results=5):
     """
-    Search for relevant contract chunks using semantic similarity.
-    Only searches within the specified document.
+    Retrieve chunks belonging to a specific user and document.
+    Preserve PDF page or DOCX section metadata.
     """
 
     if collection.count() == 0:
         return []
 
-    # Generate embedding for the user's question
     query_embedding = generate_embeddings_for_query(query)
 
-    # Limit results to available chunks
-    result_count = min(n_results, collection.count())
-
-    # Search ChromaDB
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=result_count,
-        where={"document_id": document_id}
+        n_results=n_results,
+        where={
+            "$and": [
+                {"document_id": document_id},
+                {"owner_id": owner_id}
+            ]
+        }
     )
 
-    # Format search results
     matched_chunks = []
 
+    if not results["documents"] or not results["documents"][0]:
+        return []
+
     for i in range(len(results["documents"][0])):
-        matched_chunks.append({
+
+        metadata = results["metadatas"][0][i]
+
+        chunk = {
             "text": results["documents"][0][i],
-            "page": results["metadatas"][0][i]["page"],
-            "chunk_id": results["metadatas"][0][i]["chunk_id"],
+            "chunk_id": metadata["chunk_id"],
+            "document_type": metadata.get("document_type", "pdf"),
             "distance": results["distances"][0][i]
-        })
+        }
+
+        if "section" in metadata:
+            chunk["section"] = metadata["section"]
+            chunk["section_title"] = metadata.get(
+                "section_title", ""
+            )
+
+        else:
+            chunk["page"] = metadata.get("page")
+
+        matched_chunks.append(chunk)
 
     return matched_chunks

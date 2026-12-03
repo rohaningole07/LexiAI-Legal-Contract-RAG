@@ -2,22 +2,15 @@ from app.services.vector_store_service import search_chunks
 from app.services.llm_service import generate_answer
 
 
-def ask_question(question, document_id):
-    """
-    Complete RAG pipeline:
-    1. Search relevant contract chunks.
-    2. Build context from retrieved chunks.
-    3. Generate an answer using Gemini.
-    """
+def ask_question(question, document_id, owner_id):
 
-    # Step 1: Retrieve relevant chunks
     retrieved_chunks = search_chunks(
         query=question,
         document_id=document_id,
+        owner_id=owner_id,
         n_results=5
     )
 
-    # Step 2: Check whether relevant information exists
     if not retrieved_chunks:
         return {
             "question": question,
@@ -25,28 +18,54 @@ def ask_question(question, document_id):
             "sources": []
         }
 
-    # Step 3: Prepare contract context
     context_parts = []
-
     sources = []
 
     for chunk in retrieved_chunks:
-        page = chunk["page"]
+
         text = chunk["text"]
 
-        context_parts.append(
-            f"[Page {page}]\n{text}"
-        )
+        # PDF citation
+        if chunk["document_type"] == "pdf":
 
-        sources.append({
-            "page": page,
-            "chunk_id": chunk["chunk_id"],
-            "distance": chunk["distance"]
-        })
+            page = chunk["page"]
+
+            context_parts.append(
+                f"[Page {page}]\n{text}"
+            )
+
+            sources.append({
+                "type": "pdf",
+                "page": page,
+                "chunk_id": chunk["chunk_id"],
+                "distance": chunk["distance"]
+            })
+
+        # DOCX citation
+        elif chunk["document_type"] == "docx":
+
+            section = chunk["section"]
+            section_title = chunk.get("section_title", "")
+
+            reference = f"Section {section}"
+
+            if section_title:
+                reference += f" – {section_title}"
+
+            context_parts.append(
+                f"[{reference}]\n{text}"
+            )
+
+            sources.append({
+                "type": "docx",
+                "section": section,
+                "section_title": section_title,
+                "chunk_id": chunk["chunk_id"],
+                "distance": chunk["distance"]
+            })
 
     context = "\n\n".join(context_parts)
 
-    # Step 4: Generate answer using Gemini
     answer = generate_answer(
         question=question,
         context=context

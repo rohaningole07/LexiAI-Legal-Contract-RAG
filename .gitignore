@@ -56,3 +56,12 @@ Thumbs.db
 **/.git_backup/
 
 /frontend/.git_backup/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Additional generated data
+*.pyc
+.pytest_cache/

@@ -1,11 +1,24 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes.summary import router as summary_router
+
+from app.database import Base, engine
+from app.models.user import User
+from app.models.document import Document
+
 from app.routes.upload import router as upload_router
 from app.routes.chat import router as chat_router
+from app.routes.summary import router as summary_router
+from app.routes.auth import router as auth_router
+from app.routes.risk import router as risk_router
+from app.routes.compare import router as compare_router
+from app.routes.documents import router as documents_router
+from app.routes.report import router as report_router
 
 
-# Initialize FastAPI application
+# Create database tables
+Base.metadata.create_all(bind=engine)
+
+
 app = FastAPI(
     title="LexiAI API",
     description="AI-Powered Legal Contract Intelligence System",
@@ -13,7 +26,6 @@ app = FastAPI(
 )
 
 
-# Configure CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
@@ -27,6 +39,11 @@ app.add_middleware(
 app.include_router(upload_router)
 app.include_router(chat_router)
 app.include_router(summary_router)
+app.include_router(auth_router)
+app.include_router(risk_router)
+app.include_router(compare_router)
+app.include_router(documents_router)
+app.include_router(report_router)
 
 
 @app.get("/")
