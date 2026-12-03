@@ -358,3 +358,33 @@ LexiAI is developed for educational and informational purposes. It provides AI-a
 ---
 
 ⭐ If you find this project interesting, consider giving the repository a star!
+
+## 📸 Application Screenshots
+
+### Login Page
+
+![Login page](Screenshots/login.png)
+
+### Dashboard
+
+![LexiAI Dashboard](Screenshots/dashboard.png)
+
+### My Document
+
+![My Document](Screenshots/mydocument.png)
+
+### AI Contract Chatbot
+
+![AI Chatbot](Screenshots/AI legal assistance.png)
+
+### Contract Summary
+
+![Contract Summary](Screenshots/contract summary.png)
+
+### Contract Risk Analysis
+
+![Risk Analysis](Screenshots/risk analysis.png)
+
+### Contract Comparison
+
+![Contract Comparison](Screenshots/comparison.png)
