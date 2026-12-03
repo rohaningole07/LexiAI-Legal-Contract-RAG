@@ -375,15 +375,15 @@ LexiAI is developed for educational and informational purposes. It provides AI-a
 
 ### AI Contract Chatbot
 
-![AI Chatbot](Screenshots/AI legal assistance.png)
+![AI Chatbot](Screenshots/AIlegalassistance.png)
 
 ### Contract Summary
 
-![Contract Summary](Screenshots/contract summary.png)
+![Contract Summary](Screenshots/contractsummary.png)
 
 ### Contract Risk Analysis
 
-![Risk Analysis](Screenshots/risk analysis.png)
+![Risk Analysis](Screenshots/riskanalysis.png)
 
 ### Contract Comparison
 
